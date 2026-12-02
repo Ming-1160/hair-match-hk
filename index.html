@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="zh-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
+</head>
+<body>
+<title>髮質配對 Hair Match HK</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+HK:wght@400;500;700&family=Noto+Serif+HK:wght@700;900&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: one narrow column — quiz chips, sticky action bar, then a report with picks + full comparison table */
+:root{
+  --bg:#F2F5F4; --surface:#FFFFFF; --fg:#15201E; --muted:#5B6B68; --line:#D8E1DF;
+  --accent:#0D6B63; --accent-soft:#DDEFEC; --warn:#8A4B12; --warn-soft:#F6E9DA;
+  --display:"Noto Serif HK","Songti TC",serif; --body:"Noto Sans HK","PingFang HK","Microsoft JhengHei",sans-serif; --num:"Space Grotesk","Noto Sans HK",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0E1514; --surface:#16201E; --fg:#E4EDEB; --muted:#93A4A0; --line:#2A3835;
+  --accent:#53C2B5; --accent-soft:#163632; --warn:#E7A866; --warn-soft:#3A2A19; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E1514; --surface:#16201E; --fg:#E4EDEB; --muted:#93A4A0; --line:#2A3835;
+  --accent:#53C2B5; --accent-soft:#163632; --warn:#E7A866; --warn-soft:#3A2A19; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.6}
+.wrap{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 120px;display:grid;gap:28px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.25}
+h1{font-size:clamp(30px,6vw,44px);font-weight:900}
+h2{font-size:24px}
+h3{font-size:18px}
+p{margin:0}
+.lede{color:var(--muted);max-width:62ch}
+.eyebrow{font-family:var(--num);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:700}
+header{display:grid;gap:10px}
+.demo{justify-self:start;background:none;border:1px solid var(--line);color:var(--fg);border-radius:999px;padding:6px 14px;font:inherit;font-size:14px;cursor:pointer}
+form{display:grid;gap:18px}
+fieldset{border:0;border-top:1px solid var(--line);padding:16px 0 0;margin:0;display:grid;gap:10px;min-width:0}
+legend{font-weight:700;padding:0;display:flex;gap:10px;align-items:baseline}
+legend .n{font-family:var(--num);color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+.hint{color:var(--muted);font-size:14px;margin-top:-4px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts label{position:relative}
+.opts input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.opts span{display:block;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 14px;font-size:15px;cursor:pointer;transition:background .15s,border-color .15s}
+.opts input:checked+span{background:var(--accent);border-color:var(--accent);color:var(--bg);font-weight:500}
+.opts input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+.bar .in{max-width:760px;margin:0 auto;padding:12px max(16px,env(safe-area-inset-right,0px)) 12px max(16px,env(safe-area-inset-left,0px));display:flex;gap:12px;align-items:center;justify-content:space-between}
+.count{font-family:var(--num);font-variant-numeric:tabular-nums;color:var(--muted);font-size:14px}
+.btn{background:var(--accent);color:var(--bg);border:0;border-radius:10px;padding:10px 20px;font:inherit;font-weight:700;cursor:pointer}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:none;color:var(--accent);border:1px solid var(--accent)}
+.btn:focus-visible,.demo:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#report{display:grid;gap:24px;scroll-margin-top:16px}
+.profile{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:14px}
+.type{font-family:var(--display);font-size:22px;font-weight:900}
+.needs{display:grid;gap:8px}
+.need{display:grid;grid-template-columns:7.5em 1fr 2.5em;gap:10px;align-items:center;font-size:14px}
+.need .track{height:8px;background:var(--accent-soft);border-radius:4px;overflow:hidden}
+.need .fill{height:100%;background:var(--accent);border-radius:4px}
+.need .v{font-family:var(--num);font-variant-numeric:tabular-nums;color:var(--muted);text-align:right}
+.picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.pick{border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:6px;align-content:start;background:var(--surface);min-width:0}
+.pick .rank{font-family:var(--num);font-size:12px;color:var(--muted);letter-spacing:.08em}
+.pick .name{font-weight:700;line-height:1.35}
+.pick .why{font-size:14px;color:var(--muted)}
+.pct{font-family:var(--num);font-weight:700;font-size:26px;color:var(--accent);font-variant-numeric:tabular-nums;line-height:1}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);margin-right:4px}
+.tag.w{background:var(--warn-soft);color:var(--warn)}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:560px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--muted);font-weight:500;letter-spacing:.04em}
+td.p{font-family:var(--num);font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.tabs{display:flex;gap:8px}
+.tabs button{font:inherit;font-size:14px;border:1px solid var(--line);background:none;color:var(--fg);border-radius:999px;padding:4px 14px;cursor:pointer}
+.tabs button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+ul.tips{margin:0;padding-left:1.2em;display:grid;gap:6px}
+.send{background:var(--accent-soft);border-radius:14px;padding:18px;display:grid;gap:10px}
+.send .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#status{font-size:14px;color:var(--muted)}
+.fine{font-size:13px;color:var(--muted)}
+textarea{width:100%;min-height:120px;font:13px/1.5 var(--body);background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px;box-sizing:border-box}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+
+<div class="wrap">
+  <header>
+    <span class="eyebrow">Hair Match · 香港版</span>
+    <h1>你嘅頭髮，啱用邊支？</h1>
+    <p class="lede">答 12 條簡單問題，即刻分析你嘅髮質同頭皮，再同香港屈臣氏、萬寧、百貨公司常見嘅洗頭水同護髮素逐支對比。</p>
+    <button type="button" class="demo" id="demo">用示範答案試下</button>
+  </header>
+
+  <form id="quiz"></form>
+
+  <section id="report" hidden></section>
+</div>
+
+<div class="bar"><div class="in">
+  <span class="count" id="count">已答 0 / 12</span>
+  <button class="btn" id="go" type="button" disabled>分析我嘅髮質</button>
+</div></div>
+
+<script>
+// ---------- Questions ----------
+const Q = [
+  {k:"thick", q:"單條頭髮粗定幼？", h:"拎一條頭髮喺手指之間搓下", o:[["fine","幼，幾乎感覺唔到"],["med","中等"],["coarse","粗，好明顯"]]},
+  {k:"density", q:"髮量多唔多？", o:[["low","少，睇到頭皮"],["normal","正常"],["high","好多好厚"]]},
+  {k:"curl", q:"天然髮形係？", o:[["straight","直"],["wavy","微曲 / 有波浪"],["curly","曲 / 好曲"]]},
+  {k:"oil", q:"洗完頭幾耐會覺得頭皮油？", o:[["oily","一日內已經油"],["normal","兩三日先油"],["dry","好少油，反而覺得乾、緊"]]},
+  {k:"flakes", q:"有冇頭皮屑？", o:[["none","冇"],["dry","有少少細白乾屑"],["oily","有大塊、黃色、黏住頭皮嘅屑"]]},
+  {k:"sensitive", q:"頭皮會唔會痕、紅、刺痛？", o:[["no","唔會"],["some","間中"],["yes","經常"]]},
+  {k:"fall", q:"最近甩頭髮情況？", h:"正常每日甩大約 50–100 條", o:[["normal","正常"],["more","比以前多"],["thin","髮線後退 / 明顯稀疏"]]},
+  {k:"ends", q:"髮尾狀況？", o:[["healthy","健康順滑"],["dry","有啲乾、粗糙"],["split","開叉、易斷"]]},
+  {k:"frizz", q:"香港咁潮濕，頭髮會唔會毛躁？", o:[["no","唔會"],["some","有啲"],["lots","好毛，成個爆炸頭"]]},
+  {k:"chem", q:"半年內做過咩化學處理？", o:[["none","冇"],["dye","染髮"],["bleach","漂髮"],["perm","電髮 / 負離子 / 曲髮"]]},
+  {k:"heat", q:"用熱力造型有幾密？", o:[["low","好少，自然乾"],["daily","每日用風筒"],["tools","經常用直髮夾 / 捲髮棒"]]},
+  {k:"budget", q:"每支預算大約幾多？", o:[["low","HK$100 以下"],["mid","HK$250 以下"],["any","唔計較"]]},
+];
+const DEMO = {thick:"fine",density:"normal",curl:"straight",oil:"oily",flakes:"dry",sensitive:"some",fall:"more",ends:"dry",frizz:"some",chem:"dye",heat:"daily",budget:"mid"};
+
+// ---------- Products ----------
+// shortcut: hand-picked list of common HK products with rough tags & price tiers, refresh when ranges change
+// tags 0–3: oily dryscalp dandruff med sensitive fall damage moist frizz color blonde volume | penalties: heavy strong
+// tier: 1 = 約 HK$100 以下, 2 = 約 HK$100–250, 3 = 約 HK$250 以上
+const S = [
+ ["海倫仙度絲 Head & Shoulders 經典去屑",1,{dandruff:3,oily:2,strong:1},"含 ZPT 去屑成分，平價日常去屑"],
+ ["清揚 Clear 去屑洗髮露",1,{dandruff:2,oily:2,strong:1},"控油去屑，洗完較清爽"],
+ ["采樂 Nizoral 酮康唑洗髮露",2,{med:3,dandruff:3,oily:1},"藥房有售，針對脂溢性頭皮屑，每週 2 次"],
+ ["Selsun 去屑洗髮露",1,{med:2,dandruff:3,oily:1,strong:1},"硫化硒藥用去屑，唔好日日用"],
+ ["薇姿 Vichy Dercos 去屑洗髮露",2,{dandruff:3,sensitive:1,oily:1},"去屑同時較溫和"],
+ ["薇姿 Vichy Dercos 強韌活力洗髮露",2,{fall:3,oily:1},"針對脫髮問題嘅頭皮護理"],
+ ["呂 Ryo 滋養韌髮洗髮水（紫呂）",2,{fall:3,damage:1,moist:1},"韓國草本防脫系列"],
+ ["潘婷 Pantene 深層修護洗髮露",1,{damage:2,moist:2,heavy:1},"平價修護受損髮"],
+ ["潘婷 Pantene 強韌防斷髮洗髮露",1,{fall:1,damage:1},"減少因斷髮而甩髮"],
+ ["多芬 Dove 深層修護洗髮露",1,{damage:2,moist:2,dryscalp:1,heavy:1},"滋潤度高，乾髮適用"],
+ ["絲蓓綺 TSUBAKI Premium Moist 洗髮露",1,{moist:3,frizz:2,heavy:1},"山茶花油，順滑抗毛躁"],
+ ["絲蓓綺 TSUBAKI Premium Repair 洗髮露",1,{damage:3,moist:1,heavy:1},"修護受損髮"],
+ ["花王 Merit 弱酸性洗髮露",1,{oily:1,sensitive:2,volume:1,dryscalp:1},"輕盈溫和，日常護理頭皮"],
+ ["巴黎歐萊雅 Elvive 奇蹟油洗髮露",1,{moist:3,frizz:2,damage:1,dryscalp:1,heavy:2},"乾燥粗糙髮，滋潤偏重"],
+ ["巴黎歐萊雅 Elvive 透明質酸保濕洗髮露",1,{moist:2,volume:1},"輕盈保濕"],
+ ["巴黎歐萊雅 Elvive 護色洗髮露",1,{color:3,moist:1},"染髮後鎖色"],
+ ["&honey Deep Moist 蜂蜜洗髮露",2,{moist:3,frizz:3,dryscalp:1,heavy:1},"日本蜂蜜保濕，對付毛躁"],
+ ["BOTANIST 植物學家 Moist 洗髮露",2,{moist:2,sensitive:1,frizz:1,dryscalp:2},"植物配方，溫和保濕"],
+ ["Kiehl's 氨基酸洗髮露",2,{sensitive:2,oily:1,volume:1,dryscalp:1},"氨基酸溫和清潔"],
+ ["卡詩 Kérastase Nutritive 滋養洗髮水",3,{moist:3,damage:1,dryscalp:2},"沙龍級乾髮滋養"],
+ ["卡詩 Kérastase Specifique 雙重功能洗髮水",3,{oily:3,moist:1},"頭皮油、髮尾乾專用"],
+ ["卡詩 Kérastase Genesis 防脫洗髮水",3,{fall:3,moist:1},"減少斷髮掉髮"],
+ ["卡詩 Kérastase Chroma Absolu 護色洗髮水",3,{color:3,moist:1,damage:1},"染後護色"],
+ ["卡詩 Kérastase Discipline 柔順洗髮水",3,{frizz:3,moist:1},"抗毛躁、抗濕氣"],
+ ["Olaplex No.4 修護洗髮水",3,{damage:3,blonde:1,color:1},"修復漂染破壞嘅髮鍵"],
+ ["Fanola No Yellow 紫色洗髮水",2,{blonde:3,color:1,strong:1},"去黃，漂髮後每週 1–2 次"],
+ ["Aveda Invati 頭皮去角質洗髮水",3,{volume:3,fall:2,oily:1},"幼髮、稀疏髮增量"],
+];
+const C = [
+ ["潘婷 Pantene 三分鐘奇蹟護髮素",1,{damage:3,moist:2,heavy:2},"平價深層修護"],
+ ["多芬 Dove 深層修護護髮素",1,{damage:2,moist:2,heavy:1},"滋潤乾髮"],
+ ["絲蓓綺 TSUBAKI Premium Moist 護髮素",1,{moist:3,frizz:2,heavy:1},"順滑抗毛躁"],
+ ["絲蓓綺 TSUBAKI Premium Repair 護髮素",1,{damage:3,moist:1,heavy:1},"修護受損"],
+ ["巴黎歐萊雅 Elvive 奇蹟油護髮素",1,{moist:3,frizz:2,heavy:2},"乾燥粗糙髮"],
+ ["巴黎歐萊雅 Elvive 護色護髮素",1,{color:3,moist:1},"染後鎖色"],
+ ["花王 Merit 護髮素",1,{volume:2,sensitive:1},"輕盈唔扁塌"],
+ ["資生堂 Fino 高效滲透護髮膜",1,{damage:3,moist:3,frizz:1,heavy:1},"人氣平價髮膜，每週 2–3 次"],
+ ["&honey Deep Moist 護髮素",2,{moist:3,frizz:3,heavy:2},"高保濕抗毛躁"],
+ ["BOTANIST 植物學家 Moist 護髮素",2,{moist:2,sensitive:1,frizz:1},"溫和保濕"],
+ ["Moremo Water Treatment Miracle 10",2,{damage:2,moist:2,volume:1},"水感護髮，幼髮都唔重"],
+ ["呂 Ryo 滋養韌髮護髮素",2,{fall:2,damage:1,moist:1},"配合防脫洗頭水"],
+ ["Fanola No Yellow 紫色護髮膜",2,{blonde:3,moist:1},"漂髮去黃"],
+ ["卡詩 Kérastase Nutritive 滋養護髮素",3,{moist:3},"沙龍級乾髮滋養"],
+ ["卡詩 Kérastase Resistance 強韌修護護髮素",3,{damage:3,volume:1},"修護脆弱受損髮"],
+ ["卡詩 Kérastase Discipline 柔順護髮素",3,{frizz:3,moist:1},"抗毛躁"],
+ ["卡詩 Kérastase Chroma Absolu 護色護髮素",3,{color:3,damage:1},"染後護色"],
+ ["Olaplex No.5 修護護髮素",3,{damage:3,blonde:1,color:1},"漂染後重建"],
+ ["Aveda Invati 增量護髮素",3,{volume:3,fall:1},"輕盈增量"],
+];
+
+const NEED_LABEL = {oily:"頭皮控油",dryscalp:"頭皮保濕",dandruff:"去頭皮屑",med:"藥用去屑",sensitive:"溫和低刺激",fall:"防脫 / 強韌",damage:"修護受損",moist:"滋潤保濕",frizz:"抗毛躁",color:"染髮護色",blonde:"漂髮去黃",volume:"豐盈蓬鬆"};
+const KEYS = Object.keys(NEED_LABEL);
+const TIER = ["","約 $100 以下","約 $100–250","約 $250 以上"];
+
+// ---------- Analysis (pure) ----------
+function needsOf(a){
+  const n = Object.fromEntries(KEYS.map(k=>[k,0]));
+  n.oily = a.oil==="oily" ? 3 : 0;
+  n.dryscalp = a.oil==="dry" ? 3 : 0;
+  n.dandruff = {none:0,dry:2,oily:3}[a.flakes];
+  n.med = a.flakes==="oily" ? 3 : 0;
+  n.sensitive = {no:0,some:1.5,yes:3}[a.sensitive];
+  n.fall = {normal:0,more:2,thin:3}[a.fall];
+  n.damage = {healthy:0,dry:1,split:3}[a.ends] + {none:0,dye:1,bleach:3,perm:2}[a.chem] + {low:0,daily:1,tools:2}[a.heat];
+  n.moist = {healthy:0,dry:2,split:2}[a.ends] + (a.oil==="dry"?1:0) + {no:0,some:1,lots:2}[a.frizz] + {straight:0,wavy:1,curly:2}[a.curl] + (a.thick==="coarse"?1:0);
+  n.frizz = {no:0,some:1.5,lots:3}[a.frizz] + (a.curl==="curly"?1:0);
+  n.color = {none:0,dye:3,bleach:2,perm:0}[a.chem];
+  n.blonde = a.chem==="bleach" ? 3 : 0;
+  n.volume = (a.thick==="fine"?2:0) + (a.density==="low"?1:0) + (a.fall==="thin"?1:0);
+  // a trouble-free scalp still needs a gentle shampoo, not a dandruff one
+  if (!n.oily && !n.dandruff && !n.dryscalp) n.sensitive = Math.max(n.sensitive, 1);
+  for (const k of KEYS) n[k] = Math.min(3, n[k]);
+  // light = how much heavy formulas would weigh this hair down
+  n._light = (a.thick==="fine"?1.5:0) + (a.oil==="oily"?1.5:0);
+  n._harsh = n.dryscalp + n.sensitive;
+  return n;
+}
+function score(n, tags, isConditioner){
+  let dot=0, nn=0, tt=0;
+  for (const k of KEYS){
+    // shampoo works on the scalp, conditioner on the lengths: weight needs accordingly
+    const scalp = ["oily","dryscalp","dandruff","med","sensitive","fall"].includes(k);
+    const need = n[k] * (isConditioner ? (scalp && k!=="fall" ? 0 : 1) : (scalp ? 1.5 : 0.6));
+    const t = tags[k]||0;
+    dot += need*t; nn += need*need; tt += t*t;
+  }
+  if (!nn || !tt) return 0.4;
+  let s = dot/Math.sqrt(nn*tt);
+  s -= (tags.heavy||0)*n._light/18 + (tags.strong||0)*n._harsh/12;
+  if (tags.med && n.med===0 && n.dandruff<2) s -= .25; // medicated only when needed
+  return Math.max(0, Math.min(1, s));
+}
+function rank(list, n, budget, isC){
+  const max = {low:1,mid:2,any:3}[budget];
+  return list.map(([name,tier,tags,note])=>({name,tier,tags,note,pct:Math.round(score(n,tags,isC)*100),over:tier>max}))
+    // in-budget matches first, but a poor match (<30%) never outranks a good over-budget one
+    .sort((x,y)=>((x.over||x.pct<30)-(y.over||y.pct<30))||(y.pct-x.pct));
+}
+function typeLabel(a){
+  return [{fine:"幼髮",med:"中等髮質",coarse:"粗硬髮"}[a.thick],
+    {oily:"油性頭皮",normal:"中性頭皮",dry:"乾性頭皮"}[a.oil],
+    {healthy:"髮尾健康",dry:"髮尾偏乾",split:"髮尾受損"}[a.ends]].join(" · ");
+}
+function tipsOf(a,n){
+  const t=[];
+  if (n.oily>=3) t.push("洗頭水集中洗頭皮，護髮素只搽耳仔以下嘅髮尾，避免油上加油。");
+  if (n.med) t.push("黃色黏屑多數係脂溢性皮炎：藥用洗頭水每週 2–3 次，留喺頭皮 3–5 分鐘先過水，其他日子用溫和洗頭水。");
+  else if (n.dandruff) t.push("細白乾屑可能係頭皮乾或者洗得太熱，水溫調低少少，唔好大力抓頭皮。");
+  if (n.sensitive>=3) t.push("頭皮經常痕紅，揀溫和配方，新產品先喺耳後試 1–2 日。");
+  if (a.fall==="thin") t.push("髮線後退或明顯稀疏持續 3 個月以上，洗頭水幫唔到根本，建議睇皮膚科醫生。");
+  else if (a.fall==="more") t.push("甩髮多咗先留意睡眠、壓力同飲食（鐵質、蛋白質），防脫洗頭水只係輔助。");
+  if (a.heat!=="low") t.push("用風筒或夾板前搽熱保護產品，溫度唔好開到最高。");
+  if (n.frizz>=1.5) t.push("香港濕度高：洗完用毛巾輕輕印乾，唔好大力擦，吹到九成乾再收尾。");
+  if (a.chem==="bleach") t.push("漂髮後每週用 1–2 次紫色洗頭水去黃，其餘日子用修護系列。");
+  else if (a.chem==="dye") t.push("染髮後 48 小時內盡量唔好洗頭，之後用護色系列，水溫唔好太熱。");
+  if (n.damage>=2) t.push("每週加 1–2 次髮膜，比淨係用護髮素修護力強。");
+  if (!t.length) t.push("你嘅髮質幾健康，揀溫和日常款就夠，唔使追求功能性產品。");
+  return t;
+}
+
+// self-check: oily + yellow-flake scalp should rank a dandruff shampoo first; bleached dry ends a repair conditioner high
+(()=>{const n=needsOf({...DEMO,oil:"oily",flakes:"oily",ends:"healthy",chem:"none",heat:"low",frizz:"no",fall:"normal",sensitive:"no"});
+ console.assert((rank(S,n,"any",false)[0].tags.dandruff||0)>=2,"self-check: dandruff ranking");
+ const m=needsOf({...DEMO,chem:"bleach",ends:"split"});
+ console.assert(rank(C,m,"any",true).slice(0,3).some(p=>p.tags.damage>=3||p.tags.blonde>=3),"self-check: bleach ranking");
+ const h=needsOf({thick:"med",density:"normal",curl:"straight",oil:"normal",flakes:"none",sensitive:"no",fall:"normal",ends:"healthy",frizz:"no",chem:"none",heat:"low",budget:"any"});
+ console.assert(!rank(S,h,"any",false)[0].tags.dandruff,"self-check: healthy hair gets no dandruff shampoo");})();
+
+// ---------- UI ----------
+const form = document.getElementById("quiz"), go = document.getElementById("go"), countEl = document.getElementById("count"), rep = document.getElementById("report");
+Q.forEach((q,i)=>{
+  const fs = document.createElement("fieldset");
+  fs.innerHTML = `<legend><span class="n">${String(i+1).padStart(2,"0")}</span>${q.q}</legend>${q.h?`<p class="hint">${q.h}</p>`:""}<div class="opts">${q.o.map(([v,l])=>`<label><input type="radio" id="${q.k}-${v}" name="${q.k}" value="${v}"><span>${l}</span></label>`).join("")}</div>`;
+  form.appendChild(fs);
+});
+const answers = ()=>Object.fromEntries(Q.map(q=>[q.k, form.elements[q.k].value]).filter(([,v])=>v));
+function refresh(){const n=Object.keys(answers()).length; countEl.textContent=`已答 ${n} / ${Q.length}`; go.disabled = n<Q.length;}
+form.addEventListener("change", refresh);
+document.getElementById("demo").onclick=()=>{for(const [k,v] of Object.entries(DEMO)) document.getElementById(`${k}-${v}`).checked=true; refresh();};
+go.onclick = analyse;
+
+let lastReport = null;
+const esc = s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const tagsHtml = p => Object.keys(p.tags).filter(k=>NEED_LABEL[k]&&p.tags[k]>=2).map(k=>`<span class="tag">${NEED_LABEL[k]}</span>`).join("") + (p.over?`<span class="tag w">超預算</span>`:"");
+
+function analyse(){
+  const a = answers(), n = needsOf(a);
+  const sh = rank(S,n,a.budget,false), co = rank(C,n,a.budget,true);
+  const top = KEYS.filter(k=>n[k]>0).sort((x,y)=>n[y]-n[x]);
+  const tips = tipsOf(a,n), label = typeLabel(a);
+  const pickCards = list => list.slice(0,3).map((p,i)=>`<div class="pick"><span class="rank">第 ${i+1} 位 · ${TIER[p.tier]}</span><span class="pct">${p.pct}%</span><span class="name">${esc(p.name)}</span><span class="why">${esc(p.note)}</span><div>${tagsHtml(p)}</div></div>`).join("");
+  rep.innerHTML = `
+    <div class="profile">
+      <span class="eyebrow">你嘅髮質報告</span>
+      <div class="type">${label}</div>
+      <div class="needs">${top.slice(0,6).map(k=>`<div class="need"><span>${NEED_LABEL[k]}</span><div class="track"><div class="fill" style="width:${n[k]/3*100}%"></div></div><span class="v">${n[k].toFixed(1)}/3</span></div>`).join("") || "<p>冇明顯問題，屬健康髮質。</p>"}</div>
+    </div>
+    <div><h2>推薦洗頭水</h2></div><div class="picks">${pickCards(sh)}</div>
+    <div><h2>推薦護髮素 / 髮膜</h2></div><div class="picks">${pickCards(co)}</div>
+    <div style="display:grid;gap:12px">
+      <h2>同市面產品逐支對比</h2>
+      <div class="tabs"><button type="button" id="t-s" aria-pressed="true">洗頭水（${S.length}）</button><button type="button" id="t-c" aria-pressed="false">護髮素（${C.length}）</button></div>
+      <div class="tablewrap"><table><thead><tr><th>配對</th><th>產品</th><th>價錢</th><th>主打</th></tr></thead><tbody id="tb"></tbody></table></div>
+      <p class="fine">價錢只係大約範圍，以屈臣氏、萬寧、專櫃當時售價為準。配對度根據你嘅答案同產品主打功能計算，唔係醫療建議。</p>
+    </div>
+    <div style="display:grid;gap:10px"><h2>護理貼士</h2><ul class="tips">${tips.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div>
+    <div class="send">
+      <h3 id="sendTitle">將報告傳返俾 Claude</h3>
+      <p class="fine" id="sendNote">撳「傳送」會將報告存入呢個頁面，返去同 Claude 嘅對話講聲「睇報告」就得。如果傳送唔到，可以複製文字貼返去。</p>
+      <div class="row"><button class="btn" type="button" id="send">傳送報告</button><button class="btn ghost" type="button" id="copy">複製報告文字</button><span id="status" role="status"></span></div>
+      <textarea id="txt" readonly hidden></textarea>
+    </div>`;
+  const fillTable = (list)=>{document.getElementById("tb").innerHTML = list.map(p=>`<tr><td class="p">${p.pct}%</td><td>${esc(p.name)}<div class="fine">${esc(p.note)}</div></td><td>${TIER[p.tier]}</td><td>${tagsHtml(p)}</td></tr>`).join("");};
+  fillTable(sh);
+  const ts=document.getElementById("t-s"), tc=document.getElementById("t-c");
+  ts.onclick=()=>{fillTable(sh);ts.setAttribute("aria-pressed","true");tc.setAttribute("aria-pressed","false");};
+  tc.onclick=()=>{fillTable(co);tc.setAttribute("aria-pressed","true");ts.setAttribute("aria-pressed","false");};
+
+  const qa = Q.map(q=>`${q.q} ${q.o.find(o=>o[0]===a[q.k])[1]}`).join("\n");
+  const line = p=>`- ${p.name}（${p.pct}%，${TIER[p.tier]}${p.over?"，超預算":""}）`;
+  const text = `【髮質報告】${label}\n主要需要：${top.slice(0,5).map(k=>NEED_LABEL[k]).join("、")||"冇明顯問題"}\n\n推薦洗頭水：\n${sh.slice(0,3).map(line).join("\n")}\n\n推薦護髮素：\n${co.slice(0,3).map(line).join("\n")}\n\n貼士：\n${tips.map(t=>"- "+t).join("\n")}\n\n答案：\n${qa}`;
+  lastReport = {label, answers:a, needs:Object.fromEntries(top.map(k=>[k,n[k]])), shampoos:sh.slice(0,3).map(p=>({name:p.name,pct:p.pct})), conditioners:co.slice(0,3).map(p=>({name:p.name,pct:p.pct})), text, createdAt:new Date().toISOString()};
+  document.getElementById("txt").value = text;
+  wireSend();
+  rep.hidden = false;
+  rep.scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
+}
+
+let dbP = null;
+function wireSend(){
+  const send=document.getElementById("send"), copy=document.getElementById("copy"), st=document.getElementById("status"), txt=document.getElementById("txt");
+  dbP ??= (window.claude?.use ? window.claude.use("db") : Promise.resolve(null)).catch(()=>null);
+  // outside Claude (e.g. GitHub Pages) there is no db: offer copy only
+  dbP.then(db=>{ if(!db){ send.hidden=true; document.getElementById("sendTitle").textContent="儲存報告"; document.getElementById("sendNote").textContent="複製報告文字，貼去 WhatsApp、筆記或者發型師都得。"; } });
+  send.onclick = async()=>{
+    const db = await dbP; if(!db) return;
+    send.disabled=true; st.textContent="傳送緊…";
+    try{ await db.collection("reports").add(lastReport); st.textContent="已傳送。返去對話同 Claude 講「睇報告」。"; }
+    catch(e){ send.disabled=false; st.textContent="傳送唔到（"+(e?.code||"error")+"），請用複製報告文字。"; }
+  };
+  copy.onclick = ()=>{
+    navigator.clipboard.writeText(txt.value).then(()=>{st.textContent="已複製，可以貼返落對話度。";})
+      .catch(()=>{txt.hidden=false; txt.focus(); txt.select(); st.textContent="請手動複製下面嘅文字。";});
+  };
+}
+refresh();
+</script>
+</body>
+</html>
